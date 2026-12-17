@@ -1,4 +1,4 @@
-name: P:\Main_Project_Folder\intelligent_demand_forcasting_system\venv
+name: logistics-env
 channels:
   - defaults
 dependencies:
