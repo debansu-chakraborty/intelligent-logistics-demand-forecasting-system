@@ -1,0 +1,3261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Intelligent Logistics Optimization</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        /* ================= HEADER ================= */
+
+        .header {
+            background: linear-gradient(
+                135deg,
+                #0f172a,
+                #1e3a8a
+            );
+            color: white;
+            padding: 28px 40px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .header p {
+            margin: 8px 0 0;
+            opacity: .8;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        /* ================= CARD ================= */
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow:
+                0 4px 18px rgba(15,23,42,.06);
+        }
+
+        .card-title {
+            margin-top: 0;
+            margin-bottom: 18px;
+            font-size: 19px;
+        }
+
+        /* ================= INPUT ================= */
+
+        .input-grid {
+            display: grid;
+            grid-template-columns:
+                1fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #64748b;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+            box-shadow:
+                0 0 0 3px rgba(37,99,235,.1);
+        }
+
+        /* ================= BUTTONS ================= */
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 11px 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-success {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        /* ================= TABLE ================= */
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 13px;
+            text-align: left;
+            padding: 13px;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .status-surplus {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .status-shortage {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .status-balanced {
+            color: #64748b;
+            font-weight: bold;
+        }
+
+        /* ================= KPI ================= */
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(4,1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .kpi {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow:
+                0 4px 18px rgba(15,23,42,.06);
+        }
+
+        .kpi-icon {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-label {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        /* ================= GRID ================= */
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        /* ================= FLOW ================= */
+
+        .flow-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .flow-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .warehouse-node {
+            font-weight: bold;
+        }
+
+        .arrow {
+            flex: 1;
+            text-align: center;
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .transfer-qty {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* ================= DECISION ================= */
+
+        .decision-box {
+            border-left: 5px solid #2563eb;
+            background: #eff6ff;
+            padding: 18px;
+            border-radius: 8px;
+        }
+
+        .decision-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .decision-metrics {
+            display: grid;
+            grid-template-columns:
+                repeat(3,1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .decision-metric {
+            background: white;
+            border: 1px solid #dbe3ef;
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .decision-metric-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+
+        .decision-metric-value {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .decision-route {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 13px;
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .decision-warehouse {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 13px;
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .covered-badge {
+            background: #dcfce7;
+            color: #166534;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .shortage-badge {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .warning-box {
+            margin-top: 15px;
+            padding: 14px;
+            border-radius: 9px;
+            background: #fff7ed;
+            color: #9a3412;
+            border-left: 5px solid #f97316;
+        }
+
+        .success-box {
+            margin-top: 15px;
+            background: #ecfdf5;
+            color: #166534;
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        /* ================= CHART ================= */
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+        }
+
+        /* ================= COST ================= */
+
+        .cost-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 5px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .cost-row span {
+            color: #475569;
+        }
+
+        .cost-row strong {
+            font-size: 16px;
+        }
+
+        .cost-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding: 18px;
+            background: #eff6ff;
+            border-radius: 10px;
+            color: #1d4ed8;
+            font-size: 18px;
+        }
+
+        .cost-total strong {
+            font-size: 22px;
+        }
+
+        /* ================= ROUTE ================= */
+
+        .route-analysis {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .route-card {
+            border: 1px solid #dbe3ef;
+            border-radius: 12px;
+            padding: 18px;
+            background: #f8fafc;
+        }
+
+        .route-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .route-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+
+        .live-badge {
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 20px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .route-metrics {
+            display: grid;
+            grid-template-columns:
+                repeat(4,1fr);
+            gap: 12px;
+        }
+
+        .route-metric {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .route-metric-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        .route-metric-value {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .route-cost-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(4,1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .route-cost-item {
+            padding: 11px 12px;
+            background: #eff6ff;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .route-cost-item strong {
+            display: block;
+            margin-top: 4px;
+            color: #1d4ed8;
+        }
+
+        .route-total {
+            margin-top: 12px;
+            padding: 14px;
+            background: #0f172a;
+            color: white;
+            border-radius: 9px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        /* ================= TECHNICAL ================= */
+
+        details {
+            margin-top: 10px;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: bold;
+            color: #475569;
+        }
+
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 18px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 13px;
+        }
+
+        /* ================= EMPTY ================= */
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media(max-width:1100px) {
+
+            .route-metrics,
+            .route-cost-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+        }
+
+        @media(max-width:900px) {
+
+            .input-grid,
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+        }
+
+        @media(max-width:600px) {
+
+            .container {
+                padding: 15px;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .route-metrics,
+            .route-cost-grid,
+            .decision-metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-item {
+                flex-wrap: wrap;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<!-- =====================================================
+     HEADER
+===================================================== -->
+
+<div class="header">
+
+    <h1>
+        📦 Intelligent Logistics Optimization
+    </h1>
+
+    <p>
+        Optimization & Decision Support Dashboard
+    </p>
+
+</div>
+
+
+<div class="container">
+
+
+<!-- =====================================================
+     ADD WAREHOUSE
+===================================================== -->
+
+<div class="card">
+
+    <h2 class="card-title">
+        ➕ Add Warehouse
+    </h2>
+
+    <div class="input-grid">
+
+        <div class="input-group">
+
+            <label>
+                Warehouse / City
+            </label>
+
+            <input
+                id="name"
+                placeholder="e.g. Purulia"
+            >
+
+        </div>
+
+
+        <div class="input-group">
+
+            <label>
+                Current Stock
+            </label>
+
+            <input
+                id="stock"
+                type="number"
+                min="0"
+                placeholder="e.g. 100"
+            >
+
+        </div>
+
+
+        <div class="input-group">
+
+            <label>
+                Demand
+            </label>
+
+            <input
+                id="demand"
+                type="number"
+                min="0"
+                placeholder="e.g. 150"
+            >
+
+        </div>
+
+
+        <button
+            class="btn-primary"
+            onclick="addWarehouse()"
+        >
+            + Add
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     WAREHOUSE TABLE
+===================================================== -->
+
+<div class="card">
+
+    <h2 class="card-title">
+        🏭 Warehouse Inventory
+    </h2>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Warehouse</th>
+                    <th>Stock</th>
+                    <th>Demand</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="warehouseBody"></tbody>
+
+        </table>
+
+    </div>
+
+
+    <div
+        id="emptyState"
+        class="empty"
+    >
+        No warehouses added yet.
+    </div>
+
+
+    <div class="action-buttons">
+
+        <button
+            class="btn-success"
+            onclick="optimize()"
+        >
+            🚀 Run Optimization
+        </button>
+
+
+        <button
+            class="btn-secondary"
+            onclick="resetSystem()"
+        >
+            🔄 Reset
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     DASHBOARD
+===================================================== -->
+
+<div
+    id="dashboard"
+    style="display:none;"
+>
+
+
+<!-- =====================================================
+     KPI
+===================================================== -->
+
+<div class="kpi-grid">
+
+    <div class="kpi">
+
+        <div class="kpi-icon">
+            💰
+        </div>
+
+        <div class="kpi-label">
+            Total Transfer Cost
+        </div>
+
+        <div
+            class="kpi-value"
+            id="totalCost"
+        >
+            ₹0
+        </div>
+
+    </div>
+
+
+    <div class="kpi">
+
+        <div class="kpi-icon">
+            📦
+        </div>
+
+        <div class="kpi-label">
+            Units Transferred
+        </div>
+
+        <div
+            class="kpi-value"
+            id="totalUnits"
+        >
+            0
+        </div>
+
+    </div>
+
+
+    <div class="kpi">
+
+        <div class="kpi-icon">
+            🟢
+        </div>
+
+        <div class="kpi-label">
+            Surplus Warehouses
+        </div>
+
+        <div
+            class="kpi-value"
+            id="surplusCount"
+        >
+            0
+        </div>
+
+    </div>
+
+
+    <div class="kpi">
+
+        <div class="kpi-icon">
+            🔴
+        </div>
+
+        <div class="kpi-label">
+            Shortage Warehouses
+        </div>
+
+        <div
+            class="kpi-value"
+            id="shortageCount"
+        >
+            0
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     DECISION ENGINE
+===================================================== -->
+
+<div class="card">
+
+    <h2 class="card-title">
+        🧠 Optimization Decision
+    </h2>
+
+    <div id="decision"></div>
+
+</div>
+
+
+<!-- =====================================================
+     TRANSFER FLOW
+===================================================== -->
+
+<div class="card">
+
+    <h2 class="card-title">
+        🚚 Recommended Transfer Flow
+    </h2>
+
+    <div
+        id="flow"
+        class="flow-container"
+    ></div>
+
+</div>
+
+
+<!-- =====================================================
+     CHARTS
+===================================================== -->
+
+<div class="two-column">
+
+
+    <div class="card">
+
+        <h2 class="card-title">
+            📊 Stock vs Demand
+        </h2>
+
+        <div class="chart-container">
+
+            <canvas
+                id="inventoryChart"
+            ></canvas>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2 class="card-title">
+            🚚 Transfer Analysis
+        </h2>
+
+        <div class="chart-container">
+
+            <canvas
+                id="transferChart"
+            ></canvas>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     COST ANALYSIS
+===================================================== -->
+
+<div class="card">
+
+    <h2 class="card-title">
+        💰 Logistics Cost Analysis
+    </h2>
+
+    <div class="two-column">
+
+        <div>
+
+            <div class="cost-row">
+
+                <span>
+                    🚛 Transport Cost
+                </span>
+
+                <strong id="transportCost">
+                    ₹0
+                </strong>
+
+            </div>
+
+
+            <div class="cost-row">
+
+                <span>
+                    🛣️ Toll Cost
+                </span>
+
+                <strong id="tollCost">
+                    ₹0
+                </strong>
+
+            </div>
+
+
+            <div class="cost-row">
+
+                <span>
+                    📦 Handling Cost
+                </span>
+
+                <strong id="handlingCost">
+                    ₹0
+                </strong>
+
+            </div>
+
+
+            <div class="cost-row">
+
+                <span>
+                    🚚 Loading / Unloading
+                </span>
+
+                <strong id="loadingCost">
+                    ₹0
+                </strong>
+
+            </div>
+
+
+            <div class="cost-total">
+
+                <span>
+                    Total Logistics Cost
+                </span>
+
+                <strong id="breakdownTotal">
+                    ₹0
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="chart-container">
+
+            <canvas id="costChart"></canvas>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     LIVE ROUTE ANALYSIS
+===================================================== -->
+
+<div class="card">
+
+    <h2 class="card-title">
+        🗺️ Live Route Analysis
+    </h2>
+
+    <div
+        id="routeAnalysis"
+        class="route-analysis"
+    >
+
+        <div class="empty">
+            No route analysis available.
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     UPDATED INVENTORY
+===================================================== -->
+
+<div class="card">
+
+    <h2 class="card-title">
+        📈 Post-Optimization Inventory
+    </h2>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Warehouse</th>
+
+                    <th>
+                        Inventory After Transfer
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody
+                id="updatedBody"
+            ></tbody>
+
+        </table>
+
+    </div>
+
+
+    <div id="successMessage"></div>
+
+</div>
+
+
+<!-- =====================================================
+     TECHNICAL RESPONSE
+===================================================== -->
+
+<div class="card">
+
+    <details>
+
+        <summary>
+            🔧 Technical API Response
+        </summary>
+
+        <pre id="output"></pre>
+
+    </details>
+
+</div>
+
+
+</div>
+
+</div>
+
+
+<script>
+
+/* =====================================================
+   GLOBAL VARIABLES
+===================================================== */
+
+let warehouses = [];
+
+let inventoryChart = null;
+let transferChart = null;
+let costChart = null;
+
+
+/* =====================================================
+   ADD WAREHOUSE
+===================================================== */
+
+function addWarehouse() {
+
+    const name =
+        document
+            .getElementById("name")
+            .value
+            .trim();
+
+    const stock =
+        parseInt(
+            document
+                .getElementById("stock")
+                .value
+        );
+
+    const demand =
+        parseInt(
+            document
+                .getElementById("demand")
+                .value
+        );
+
+
+    if (
+        !name ||
+        isNaN(stock) ||
+        isNaN(demand) ||
+        stock < 0 ||
+        demand < 0
+    ) {
+
+        alert(
+            "Please enter valid warehouse details."
+        );
+
+        return;
+    }
+
+
+    warehouses.push({
+
+        name: name,
+
+        stock: stock,
+
+        demand: demand
+
+    });
+
+
+    document.getElementById("name").value = "";
+    document.getElementById("stock").value = "";
+    document.getElementById("demand").value = "";
+
+
+    renderWarehouseTable();
+
+}
+
+
+/* =====================================================
+   RENDER WAREHOUSE TABLE
+===================================================== */
+
+function renderWarehouseTable() {
+
+    const body =
+        document.getElementById(
+            "warehouseBody"
+        );
+
+    const empty =
+        document.getElementById(
+            "emptyState"
+        );
+
+
+    body.innerHTML = "";
+
+
+    if (
+        warehouses.length === 0
+    ) {
+
+        empty.style.display = "block";
+
+        return;
+
+    }
+
+
+    empty.style.display = "none";
+
+
+    warehouses.forEach(
+        (warehouse,index) => {
+
+            const balance =
+                warehouse.stock -
+                warehouse.demand;
+
+
+            let status;
+            let statusClass;
+
+
+            if (balance > 0) {
+
+                status = "Surplus";
+                statusClass =
+                    "status-surplus";
+
+            }
+
+            else if (balance < 0) {
+
+                status = "Shortage";
+                statusClass =
+                    "status-shortage";
+
+            }
+
+            else {
+
+                status = "Balanced";
+                statusClass =
+                    "status-balanced";
+
+            }
+
+
+            const row =
+                body.insertRow();
+
+
+            row.innerHTML = `
+
+                <td>
+                    <strong>
+                        ${warehouse.name}
+                    </strong>
+                </td>
+
+                <td>
+                    ${warehouse.stock}
+                </td>
+
+                <td>
+                    ${warehouse.demand}
+                </td>
+
+                <td>
+                    ${Math.abs(balance)}
+                </td>
+
+                <td class="${statusClass}">
+                    ${status}
+                </td>
+
+                <td>
+
+                    <button
+                        class="btn-danger"
+                        onclick="removeWarehouse(${index})"
+                    >
+                        Remove
+                    </button>
+
+                </td>
+
+            `;
+
+        }
+    );
+
+}
+
+
+/* =====================================================
+   REMOVE WAREHOUSE
+===================================================== */
+
+function removeWarehouse(index) {
+
+    warehouses.splice(index,1);
+
+    renderWarehouseTable();
+
+}
+
+
+/* =====================================================
+   OPTIMIZE
+===================================================== */
+
+async function optimize() {
+
+    if (
+        warehouses.length < 2
+    ) {
+
+        alert(
+            "Please add at least 2 warehouses."
+        );
+
+        return;
+
+    }
+
+
+    const dashboard =
+        document.getElementById(
+            "dashboard"
+        );
+
+
+    dashboard.style.display = "none";
+
+
+    try {
+
+        const response =
+            await fetch(
+                "http://127.0.0.1:8000/optimize",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify(
+                            warehouses
+                        )
+
+                }
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "API Error: " +
+                response.status
+            );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        displayResults(data);
+
+    }
+
+
+    catch(error) {
+
+        alert(
+            "Optimization failed.\n\n" +
+            error.message
+        );
+
+        console.error(error);
+
+    }
+
+}
+
+
+/* =====================================================
+   DISPLAY RESULTS
+===================================================== */
+
+function displayResults(data) {
+
+    document
+        .getElementById("dashboard")
+        .style.display = "block";
+
+
+    document
+        .getElementById("totalCost")
+        .innerText =
+        money(data.total_cost);
+
+
+    const transferValues =
+        Object.values(
+            data.transfers || {}
+        );
+
+
+    const totalUnits =
+        transferValues.reduce(
+            (sum,value) =>
+                sum + Number(value),
+            0
+        );
+
+
+    document
+        .getElementById("totalUnits")
+        .innerText =
+        formatNumber(totalUnits);
+
+
+    document
+        .getElementById("surplusCount")
+        .innerText =
+        Object.keys(
+            data.extra_warehouses || {}
+        ).length;
+
+
+    document
+        .getElementById("shortageCount")
+        .innerText =
+        Object.keys(
+            data.shortage_warehouses || {}
+        ).length;
+
+
+    renderDecision(data);
+
+    renderFlow(data);
+
+    renderUpdatedInventory(data);
+
+    renderCharts(data);
+
+    renderCostAnalysis(data);
+
+    renderRouteAnalysis(data);
+
+
+    document
+        .getElementById("output")
+        .innerText =
+        JSON.stringify(
+            data,
+            null,
+            2
+        );
+
+}
+
+
+/* =====================================================
+   MONEY
+===================================================== */
+
+function money(value) {
+
+    return "₹" +
+        Number(
+            value || 0
+        ).toLocaleString(
+            "en-IN",
+            {
+                maximumFractionDigits: 2
+            }
+        );
+
+}
+
+
+/* =====================================================
+   NUMBER
+===================================================== */
+
+function formatNumber(value) {
+
+    return Number(
+        value || 0
+    ).toLocaleString(
+        "en-IN",
+        {
+            maximumFractionDigits: 2
+        }
+    );
+
+}
+
+
+/* =====================================================
+   DECISION ENGINE
+===================================================== */
+
+function renderDecision(data) {
+
+    const decision =
+        document.getElementById(
+            "decision"
+        );
+
+
+    const type =
+        data.decision_type || "";
+
+
+    const reason =
+        data.decision_reason ||
+        "No decision explanation available.";
+
+
+    const coverage =
+        Number(
+            data.demand_coverage_percentage ??
+            100
+        );
+
+
+    const fulfilled =
+        data.fulfilled_demand || {};
+
+
+    const unmet =
+        data.unmet_demand || {};
+
+
+    const summary =
+        data.allocation_summary || [];
+
+
+    const transfers =
+        Object.entries(
+            data.transfers || {}
+        )
+        .filter(
+            ([_,qty]) =>
+                Number(qty) > 0
+        );
+
+
+    let title =
+        "🧠 Optimization Decision";
+
+
+    if (
+        type ===
+        "LIMITED_SUPPLY_ALLOCATION"
+    ) {
+
+        title =
+            "⚠️ Limited Supply Allocation";
+
+    }
+
+    else if (
+        type ===
+        "FULL_DEMAND_OPTIMIZATION"
+    ) {
+
+        title =
+            "✅ Full Demand Optimization";
+
+    }
+
+    else if (
+        type ===
+        "NO_SURPLUS_AVAILABLE"
+    ) {
+
+        title =
+            "⚠️ No Surplus Available";
+
+    }
+
+    else if (
+        type ===
+        "NO_TRANSFER_REQUIRED"
+    ) {
+
+        title =
+            "✅ No Rebalancing Required";
+
+    }
+
+
+    const fulfilledTotal =
+        Object.values(
+            fulfilled
+        )
+        .reduce(
+            (sum,value) =>
+                sum + Number(value || 0),
+            0
+        );
+
+
+    const unmetTotal =
+        Object.values(
+            unmet
+        )
+        .reduce(
+            (sum,value) =>
+                sum + Number(value || 0),
+            0
+        );
+
+
+    let html = `
+
+        <div class="decision-box">
+
+            <div class="decision-title">
+                ${title}
+            </div>
+
+
+            <p
+                style="
+                    line-height:1.7;
+                    margin:0;
+                "
+            >
+
+                ${reason}
+
+            </p>
+
+
+            <div class="decision-metrics">
+
+                <div class="decision-metric">
+
+                    <div
+                        class="decision-metric-label"
+                    >
+                        📊 Demand Coverage
+                    </div>
+
+                    <div
+                        class="decision-metric-value"
+                        style="color:#2563eb;"
+                    >
+                        ${coverage.toFixed(1)}%
+                    </div>
+
+                </div>
+
+
+                <div class="decision-metric">
+
+                    <div
+                        class="decision-metric-label"
+                    >
+                        📦 Units Fulfilled
+                    </div>
+
+                    <div
+                        class="decision-metric-value"
+                        style="color:#15803d;"
+                    >
+                        ${formatNumber(
+                            fulfilledTotal
+                        )}
+                    </div>
+
+                </div>
+
+
+                <div class="decision-metric">
+
+                    <div
+                        class="decision-metric-label"
+                    >
+                        ⚠️ Unmet Demand
+                    </div>
+
+                    <div
+                        class="decision-metric-value"
+                        style="color:#dc2626;"
+                    >
+                        ${formatNumber(
+                            unmetTotal
+                        )}
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    `;
+
+
+    /* ================= SELECTED ROUTES ================= */
+
+    if (
+        transfers.length > 0
+    ) {
+
+        html += `
+
+            <div
+                style="
+                    margin-top:18px;
+                "
+            >
+
+                <h3
+                    style="
+                        margin:0 0 10px;
+                        font-size:16px;
+                    "
+                >
+                    🚚 Selected Allocation
+                </h3>
+
+        `;
+
+
+        transfers.forEach(
+            ([route,quantity]) => {
+
+                const [
+                    source,
+                    destination
+                ] =
+                    route.split("->");
+
+
+                html += `
+
+                    <div
+                        class="decision-route"
+                    >
+
+                        <div>
+
+                            🏭
+                            <strong>
+                                ${source}
+                            </strong>
+
+                            <span
+                                style="
+                                    color:#2563eb;
+                                    font-weight:bold;
+                                "
+                            >
+                                →
+                            </span>
+
+                            <strong>
+                                ${destination}
+                            </strong>
+
+                        </div>
+
+
+                        <span
+                            class="transfer-qty"
+                        >
+                            ${formatNumber(quantity)}
+                            units
+                        </span>
+
+                    </div>
+
+                `;
+
+            }
+        );
+
+
+        html += `</div>`;
+
+    }
+
+
+    /* ================= WAREHOUSE DECISION ================= */
+
+    if (
+        summary.length > 0
+    ) {
+
+        html += `
+
+            <div
+                style="
+                    margin-top:20px;
+                "
+            >
+
+                <h3
+                    style="
+                        margin:0 0 10px;
+                        font-size:16px;
+                    "
+                >
+                    🏭 Warehouse Demand Decision
+                </h3>
+
+        `;
+
+
+        summary.forEach(
+            item => {
+
+                const covered =
+                    item.status ===
+                    "DEMAND_COVERED";
+
+
+                const fulfilledUnits =
+                    Number(
+                        item.fulfilled || 0
+                    );
+
+
+                const remaining =
+                    Number(
+                        item.remaining_shortage ||
+                        0
+                    );
+
+
+                html += `
+
+                    <div
+                        class="decision-warehouse"
+                    >
+
+                        <div>
+
+                            <strong>
+                                🏭
+                                ${item.warehouse}
+                            </strong>
+
+                            <div
+                                style="
+                                    margin-top:5px;
+                                    font-size:13px;
+                                    color:#64748b;
+                                "
+                            >
+
+                                Fulfilled:
+                                ${formatNumber(
+                                    fulfilledUnits
+                                )}
+                                units
+
+                                ${
+                                    remaining > 0
+                                    ?
+                                    `
+                                    <br>
+                                    Remaining shortage:
+                                    ${formatNumber(
+                                        remaining
+                                    )}
+                                    units
+                                    `
+                                    :
+                                    ""
+                                }
+
+                            </div>
+
+                        </div>
+
+
+                        ${
+                            covered
+
+                            ?
+
+                            `
+                            <span
+                                class="covered-badge"
+                            >
+                                ✅ Demand Covered
+                            </span>
+                            `
+
+                            :
+
+                            `
+                            <span
+                                class="shortage-badge"
+                            >
+                                ⚠️ Shortage Remaining
+                            </span>
+                            `
+                        }
+
+                    </div>
+
+                `;
+
+            }
+        );
+
+
+        html += `</div>`;
+
+    }
+
+
+    /* ================= FINAL NOTICE ================= */
+
+    if (
+        coverage >= 100
+    ) {
+
+        html += `
+
+            <div class="success-box">
+
+                ✅ Optimization completed successfully.
+                All warehouse demands are covered.
+
+            </div>
+
+        `;
+
+    }
+
+    else {
+
+        html += `
+
+            <div class="warning-box">
+
+                <strong>
+                    ⚠️ Supply Constraint Notice
+                </strong>
+
+                <div
+                    style="
+                        margin-top:6px;
+                        line-height:1.6;
+                    "
+                >
+
+                    Available inventory was not sufficient
+                    to satisfy every warehouse.
+                    The optimizer allocated the available
+                    inventory to the best feasible routes
+                    and identified the remaining shortage.
+
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    decision.innerHTML =
+        html;
+
+}
+
+
+/* =====================================================
+   FLOW
+===================================================== */
+
+function renderFlow(data) {
+
+    const flow =
+        document.getElementById(
+            "flow"
+        );
+
+
+    flow.innerHTML = "";
+
+
+    const transfers =
+        Object.entries(
+            data.transfers || {}
+        )
+        .filter(
+            ([_,qty]) =>
+                Number(qty) > 0
+        );
+
+
+    if (
+        transfers.length === 0
+    ) {
+
+        flow.innerHTML = `
+
+            <div class="empty">
+                ⚠️ No transfer required.
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    transfers.forEach(
+        ([route,quantity]) => {
+
+            const [
+                source,
+                destination
+            ] =
+                route.split("->");
+
+
+            const item =
+                document.createElement(
+                    "div"
+                );
+
+
+            item.className =
+                "flow-item";
+
+
+            item.innerHTML = `
+
+                <span class="warehouse-node">
+                    🏭 ${source}
+                </span>
+
+                <span class="arrow">
+                    ───────────▶
+                </span>
+
+                <span class="warehouse-node">
+                    ${destination} 🏭
+                </span>
+
+                <span class="transfer-qty">
+                    ${formatNumber(quantity)}
+                    units
+                </span>
+
+            `;
+
+
+            flow.appendChild(item);
+
+        }
+    );
+
+}
+
+
+/* =====================================================
+   UPDATED INVENTORY
+===================================================== */
+
+function renderUpdatedInventory(data) {
+
+    const body =
+        document.getElementById(
+            "updatedBody"
+        );
+
+
+    body.innerHTML = "";
+
+
+    const inventory =
+        data.updated_inventory || {};
+
+
+    let shortageExists = false;
+
+
+    Object.entries(
+        inventory
+    )
+    .forEach(
+        ([warehouse,stock]) => {
+
+            const original =
+                warehouses.find(
+                    w =>
+                        w.name ===
+                        warehouse
+                );
+
+
+            const demand =
+                original
+                ?
+                original.demand
+                :
+                0;
+
+
+            const covered =
+                Number(stock) >=
+                Number(demand);
+
+
+            if (!covered) {
+
+                shortageExists = true;
+
+            }
+
+
+            const row =
+                body.insertRow();
+
+
+            row.innerHTML = `
+
+                <td>
+                    <strong>
+                        ${warehouse}
+                    </strong>
+                </td>
+
+                <td>
+                    ${formatNumber(stock)}
+                </td>
+
+                <td>
+
+                    ${
+                        covered
+
+                        ?
+
+                        `
+                        <span
+                            class="status-surplus"
+                        >
+                            ✅ Demand Covered
+                        </span>
+                        `
+
+                        :
+
+                        `
+                        <span
+                            class="status-shortage"
+                        >
+                            ⚠️ Shortage Remaining
+                        </span>
+                        `
+                    }
+
+                </td>
+
+            `;
+
+        }
+    );
+
+
+    const success =
+        document.getElementById(
+            "successMessage"
+        );
+
+
+    if (!shortageExists) {
+
+        success.innerHTML = `
+
+            <div class="success-box">
+
+                ✅ Optimization completed successfully.
+                All warehouse demands are covered.
+
+            </div>
+
+        `;
+
+    }
+
+    else {
+
+        success.innerHTML = `
+
+            <div class="warning-box">
+
+                ⚠️ Some warehouse demand remains
+                uncovered because available surplus
+                inventory was insufficient.
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+/* =====================================================
+   CHARTS
+===================================================== */
+
+function renderCharts(data) {
+
+    if (inventoryChart) {
+
+        inventoryChart.destroy();
+
+    }
+
+
+    if (transferChart) {
+
+        transferChart.destroy();
+
+    }
+
+
+    const labels =
+        warehouses.map(
+            warehouse =>
+                warehouse.name
+        );
+
+
+    const stockValues =
+        warehouses.map(
+            warehouse =>
+                warehouse.stock
+        );
+
+
+    const demandValues =
+        warehouses.map(
+            warehouse =>
+                warehouse.demand
+        );
+
+
+    /* ================= STOCK VS DEMAND ================= */
+
+    inventoryChart =
+        new Chart(
+            document.getElementById(
+                "inventoryChart"
+            ),
+            {
+
+                type: "bar",
+
+                data: {
+
+                    labels: labels,
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                "Current Stock",
+
+                            data:
+                                stockValues
+
+                        },
+
+                        {
+
+                            label:
+                                "Demand",
+
+                            data:
+                                demandValues
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    plugins: {
+
+                        legend: {
+                            position: "bottom"
+                        }
+
+                    },
+
+                    scales: {
+
+                        y: {
+                            beginAtZero: true
+                        }
+
+                    }
+
+                }
+
+            }
+        );
+
+
+    /* ================= TRANSFER ================= */
+
+    const transferLabels =
+        Object.keys(
+            data.transfers || {}
+        )
+        .filter(
+            key =>
+                Number(
+                    data.transfers[key]
+                ) > 0
+        );
+
+
+    const transferValues =
+        transferLabels.map(
+            key =>
+                Number(
+                    data.transfers[key]
+                )
+        );
+
+
+    if (
+        transferLabels.length > 0
+    ) {
+
+        transferChart =
+            new Chart(
+                document.getElementById(
+                    "transferChart"
+                ),
+                {
+
+                    type: "bar",
+
+                    data: {
+
+                        labels:
+                            transferLabels,
+
+                        datasets: [
+
+                            {
+
+                                label:
+                                    "Units Transferred",
+
+                                data:
+                                    transferValues
+
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        plugins: {
+
+                            legend: {
+                                position: "bottom"
+                            }
+
+                        },
+
+                        scales: {
+
+                            y: {
+                                beginAtZero: true
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+    }
+
+}
+
+
+/* =====================================================
+   COST ANALYSIS
+===================================================== */
+
+function renderCostAnalysis(data) {
+
+    const cost =
+        data.cost_breakdown || {};
+
+
+    const transport =
+        Number(
+            cost.transport_cost || 0
+        );
+
+
+    const toll =
+        Number(
+            cost.toll_cost || 0
+        );
+
+
+    const handling =
+        Number(
+            cost.handling_cost || 0
+        );
+
+
+    const loading =
+        Number(
+            cost.loading_unloading_cost || 0
+        );
+
+
+    const total =
+        Number(
+            data.total_cost || 0
+        );
+
+
+    document
+        .getElementById(
+            "transportCost"
+        )
+        .innerText =
+        money(transport);
+
+
+    document
+        .getElementById(
+            "tollCost"
+        )
+        .innerText =
+        money(toll);
+
+
+    document
+        .getElementById(
+            "handlingCost"
+        )
+        .innerText =
+        money(handling);
+
+
+    document
+        .getElementById(
+            "loadingCost"
+        )
+        .innerText =
+        money(loading);
+
+
+    document
+        .getElementById(
+            "breakdownTotal"
+        )
+        .innerText =
+        money(total);
+
+
+    if (costChart) {
+
+        costChart.destroy();
+
+    }
+
+
+    costChart =
+        new Chart(
+            document.getElementById(
+                "costChart"
+            ),
+            {
+
+                type: "doughnut",
+
+                data: {
+
+                    labels: [
+
+                        "Transport",
+
+                        "Toll",
+
+                        "Handling",
+
+                        "Loading / Unloading"
+
+                    ],
+
+                    datasets: [
+
+                        {
+
+                            data: [
+
+                                transport,
+
+                                toll,
+
+                                handling,
+
+                                loading
+
+                            ]
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    plugins: {
+
+                        legend: {
+
+                            position:
+                                "bottom"
+
+                        },
+
+                        title: {
+
+                            display: true,
+
+                            text:
+                                "Logistics Cost Distribution"
+
+                        }
+
+                    }
+
+                }
+
+            }
+        );
+
+}
+
+
+/* =====================================================
+   LIVE ROUTE ANALYSIS
+===================================================== */
+
+function renderRouteAnalysis(data) {
+
+    const container =
+        document.getElementById(
+            "routeAnalysis"
+        );
+
+    container.innerHTML = "";
+
+    const routes =
+        data.route_details || [];
+
+    if (routes.length === 0) {
+
+        container.innerHTML = `
+            <div class="empty">
+                ⚠️ No route analysis available.
+            </div>
+        `;
+
+        return;
+    }
+
+    routes.forEach(route => {
+
+        const source =
+            route.source || "Unknown";
+
+        const destination =
+            route.destination || "Unknown";
+
+        const quantity =
+            Number(route.quantity || 0);
+
+        const distance =
+            Number(route.distance_km || 0);
+
+        const vehicleCapacity =
+            Number(
+                route.vehicle_capacity || 1000
+            );
+
+        const trips =
+            Number(
+                route.trips_required || 0
+            );
+
+        const lastTrip =
+            Number(
+                route.last_trip_quantity || 0
+            );
+
+        const transport =
+            Number(
+                route.transport_cost || 0
+            );
+
+        const toll =
+            Number(
+                route.toll_cost || 0
+            );
+
+        const handling =
+            Number(
+                route.handling_cost || 0
+            );
+
+        const loading =
+            Number(
+                route.loading_unloading_cost || 0
+            );
+
+        const totalRouteCost =
+            Number(
+                route.total_route_cost || 0
+            );
+
+        const costPerUnit =
+            Number(
+                route.total_cost_per_unit || 0
+            );
+
+        const duration =
+            formatDuration(
+                route.duration
+            );
+
+        const card =
+            document.createElement("div");
+
+        card.className =
+            "route-card";
+
+        card.innerHTML = `
+
+            <div class="route-header">
+
+                <div class="route-title">
+
+                    🚚
+                    ${source}
+
+                    <span
+                        style="
+                            color:#2563eb;
+                            margin:0 8px;
+                        "
+                    >
+                        ───────→
+                    </span>
+
+                    ${destination}
+
+                </div>
+
+                <span class="live-badge">
+                    ● LIVE ROUTE DATA
+                </span>
+
+            </div>
+
+
+            <!-- ROUTE BASIC INFORMATION -->
+
+            <div class="route-metrics">
+
+                <div class="route-metric">
+
+                    <div class="route-metric-label">
+                        📍 Distance
+                    </div>
+
+                    <div class="route-metric-value">
+
+                        ${distance.toLocaleString(
+                            "en-IN",
+                            {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                            }
+                        )}
+
+                        km
+
+                    </div>
+
+                </div>
+
+
+                <div class="route-metric">
+
+                    <div class="route-metric-label">
+                        ⏱️ Travel Time
+                    </div>
+
+                    <div class="route-metric-value">
+                        ${duration}
+                    </div>
+
+                </div>
+
+
+                <div class="route-metric">
+
+                    <div class="route-metric-label">
+                        📦 Transfer Quantity
+                    </div>
+
+                    <div class="route-metric-value">
+
+                        ${formatNumber(quantity)}
+                        units
+
+                    </div>
+
+                </div>
+
+
+                <div class="route-metric">
+
+                    <div class="route-metric-label">
+                        💰 Cost / Unit
+                    </div>
+
+                    <div class="route-metric-value">
+
+                        ${money(costPerUnit)}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- VEHICLE / TRIP INFORMATION -->
+
+            <div
+                style="
+                    margin-top:15px;
+                    margin-bottom:8px;
+                    font-weight:bold;
+                    color:#334155;
+                "
+            >
+                🚛 Vehicle & Trip Plan
+            </div>
+
+
+            <div class="route-metrics">
+
+                <div class="route-metric">
+
+                    <div class="route-metric-label">
+                        🚚 Vehicle Capacity
+                    </div>
+
+                    <div class="route-metric-value">
+
+                        ${formatNumber(
+                            vehicleCapacity
+                        )}
+
+                        units
+
+                    </div>
+
+                </div>
+
+
+                <div class="route-metric">
+
+                    <div class="route-metric-label">
+                        🔢 Trips Required
+                    </div>
+
+                    <div
+                        class="route-metric-value"
+                        style="color:#2563eb;"
+                    >
+
+                        ${trips}
+
+                        ${trips === 1
+                            ? "Trip"
+                            : "Trips"}
+
+                    </div>
+
+                </div>
+
+
+                <div class="route-metric">
+
+                    <div class="route-metric-label">
+                        📦 Last Trip
+                    </div>
+
+                    <div class="route-metric-value">
+
+                        ${formatNumber(
+                            lastTrip
+                        )}
+
+                        units
+
+                    </div>
+
+                </div>
+
+
+                <div class="route-metric">
+
+                    <div class="route-metric-label">
+                        🚛 Capacity Usage
+                    </div>
+
+                    <div class="route-metric-value">
+
+                        ${
+                            vehicleCapacity > 0
+                            ?
+                            (
+                                (
+                                    lastTrip /
+                                    vehicleCapacity
+                                ) * 100
+                            ).toFixed(1)
+                            :
+                            0
+                        }%
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- TRIP BREAKDOWN -->
+
+            <div
+                style="
+                    margin-top:15px;
+                    padding:14px;
+                    background:#f1f5f9;
+                    border-radius:10px;
+                "
+            >
+
+                <strong>
+                    📦 Shipment Breakdown
+                </strong>
+
+                <div
+                    style="
+                        margin-top:8px;
+                        line-height:1.8;
+                    "
+                >
+
+                    ${
+                        trips > 0
+                        ?
+                        `
+                        ${
+                            Array.from(
+                                {
+                                    length: trips
+                                },
+                                (_, i) => {
+
+                                    let tripQuantity;
+
+                                    if (
+                                        i <
+                                        trips - 1
+                                    ) {
+
+                                        tripQuantity =
+                                            vehicleCapacity;
+
+                                    } else {
+
+                                        tripQuantity =
+                                            lastTrip;
+
+                                    }
+
+                                    return `
+                                        <div>
+                                            🚚 Trip ${i + 1}
+                                            →
+                                            <strong>
+                                                ${formatNumber(
+                                                    tripQuantity
+                                                )}
+                                            </strong>
+                                            units
+                                        </div>
+                                    `;
+
+                                }
+                            ).join("")
+                        }
+                        `
+                        :
+                        `
+                        <div>
+                            No truck trip required.
+                        </div>
+                        `
+                    }
+
+                </div>
+
+            </div>
+
+
+            <!-- COST BREAKDOWN -->
+
+            <div
+                style="
+                    margin-top:15px;
+                    margin-bottom:8px;
+                    font-weight:bold;
+                    color:#334155;
+                "
+            >
+                💰 Route Cost Breakdown
+            </div>
+
+
+            <div class="route-cost-grid">
+
+                <div class="route-cost-item">
+
+                    🚛 Transport
+
+                    <strong>
+                        ${money(transport)}
+                    </strong>
+
+                </div>
+
+
+                <div class="route-cost-item">
+
+                    🛣️ Toll
+
+                    <strong>
+                        ${money(toll)}
+                    </strong>
+
+                </div>
+
+
+                <div class="route-cost-item">
+
+                    📦 Handling
+
+                    <strong>
+                        ${money(handling)}
+                    </strong>
+
+                </div>
+
+
+                <div class="route-cost-item">
+
+                    🔄 Loading / Unloading
+
+                    <strong>
+                        ${money(loading)}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- TOTAL -->
+
+            <div class="route-total">
+
+                <span>
+                    Total Route Cost
+                </span>
+
+                <span>
+                    ${money(totalRouteCost)}
+                </span>
+
+            </div>
+
+        `;
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+/* =====================================================
+   DURATION
+===================================================== */
+
+function formatDuration(value) {
+
+    if (
+        value === undefined ||
+        value === null ||
+        value === "" ||
+        value === "N/A"
+    ) {
+
+        return "N/A";
+
+    }
+
+
+    /*
+       Google Routes API duration can arrive as:
+
+       4590s
+
+       OR
+
+       4590
+    */
+
+    let seconds;
+
+
+    if (
+        typeof value === "string"
+    ) {
+
+        seconds =
+            parseFloat(
+                value.replace(
+                    "s",
+                    ""
+                )
+            );
+
+    }
+
+    else {
+
+        seconds =
+            Number(value);
+
+    }
+
+
+    if (
+        !Number.isFinite(seconds)
+    ) {
+
+        return String(value);
+
+    }
+
+
+    const hours =
+        Math.floor(
+            seconds / 3600
+        );
+
+
+    const minutes =
+        Math.round(
+            (
+                seconds % 3600
+            ) / 60
+        );
+
+
+    if (
+        hours > 0
+    ) {
+
+        return (
+            hours +
+            "h " +
+            minutes +
+            "m"
+        );
+
+    }
+
+
+    return minutes + "m";
+
+}
+
+
+/* =====================================================
+   RESET
+===================================================== */
+
+function resetSystem() {
+
+    warehouses = [];
+
+
+    if (inventoryChart) {
+
+        inventoryChart.destroy();
+
+        inventoryChart = null;
+
+    }
+
+
+    if (transferChart) {
+
+        transferChart.destroy();
+
+        transferChart = null;
+
+    }
+
+
+    if (costChart) {
+
+        costChart.destroy();
+
+        costChart = null;
+
+    }
+
+
+    document
+        .getElementById(
+            "dashboard"
+        )
+        .style.display =
+        "none";
+
+
+    document
+        .getElementById(
+            "warehouseBody"
+        )
+        .innerHTML = "";
+
+
+    document
+        .getElementById(
+            "emptyState"
+        )
+        .style.display =
+        "block";
+
+
+    document
+        .getElementById(
+            "decision"
+        )
+        .innerHTML = "";
+
+
+    document
+        .getElementById(
+            "flow"
+        )
+        .innerHTML = "";
+
+
+    document
+        .getElementById(
+            "routeAnalysis"
+        )
+        .innerHTML = `
+
+            <div class="empty">
+                No route analysis available.
+            </div>
+
+        `;
+
+
+    document
+        .getElementById(
+            "output"
+        )
+        .innerText = "";
+
+}
+
+</script>
+
+</body>
+</html>
