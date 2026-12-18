@@ -1,6 +1,8 @@
 # Data Transformation & Temporal Features
 pandas>=2.0.0
 numpy>=1.24.0
+matplotlib
+seaborn
 
 # Database Connections & Storage
 sqlalchemy>=2.0.0

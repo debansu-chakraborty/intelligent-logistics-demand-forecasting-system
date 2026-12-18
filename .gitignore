@@ -29,3 +29,11 @@ data/raw/*
 frontend/node_modules/
 frontend/build/
 frontend/dist/
+
+# Ignore raw and processed datasets
+data/raw/*
+data/processed/*
+
+# Keep directory structure tracked in git via .gitkeep
+!data/raw/.gitkeep
+!data/processed/.gitkeep
