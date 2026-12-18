@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intelligent Logistics &amp; Demand Forecasting</title>
+<script src="/static/chart.umd.js"></script>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1c2430;--mut:#667085;--pri:#2257d6;--ok:#0f9d58;--warn:#d9822b;--bad:#d93025;--line:#e3e8ef}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--pri);color:#fff;padding:18px 28px}header h1{margin:0;font-size:21px}header p{margin:2px 0 0;opacity:.85;font-size:13px}
+main{max-width:1150px;margin:20px auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tab{padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+h2{margin:0 0 10px;font-size:17px}table{width:100%;border-collapse:collapse}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{color:var(--mut);font-weight:600}
+input,select{padding:8px;border:1px solid #cfd6e2;border-radius:6px;font-size:14px}button{padding:9px 16px;border:0;border-radius:7px;background:var(--pri);color:#fff;font-weight:600;cursor:pointer}
+button.sec{background:#e8edf7;color:var(--pri)}button.del{background:none;color:var(--bad);padding:2px 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpi{background:#f8faff;border:1px solid var(--line);border-radius:9px;padding:12px}.kpi b{display:block;font-size:24px}.kpi span{color:var(--mut);font-size:12px}
+.banner{padding:14px;border-radius:9px;color:#fff;font-weight:600}.banner small{display:block;font-weight:400;opacity:.92;margin-top:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+.flow{display:flex;align-items:center;gap:10px;margin:6px 0;flex-wrap:wrap}.node{padding:6px 12px;border-radius:7px;background:#eef2fb;font-weight:600}.arrow{color:var(--pri);font-weight:700}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}.good{background:#e3f6ea;color:var(--ok)}.badp{background:#fde7e5;color:var(--bad)}
+.err{color:var(--bad);font-weight:600}.note{color:var(--mut);font-size:13px}canvas{max-height:300px}
+</style></head><body>
+<header><h1>Intelligent Logistics &amp; Demand Forecasting System</h1>
+<p>Forecast demand with machine learning, then move stock between warehouses at the lowest cost (MILP optimization).</p></header>
+<main>
+<div class="tabs"><div class="tab on" id="tab-f" onclick="setMode('forecast')">Forecast + Optimize (recommended)</div>
+<div class="tab" id="tab-m" onclick="setMode('manual')">Manual Input</div></div>
+
+<div class="card" id="inputCard">
+  <h2 id="inTitle"></h2>
+  <div id="forecastControls" class="row">
+    <label>Forecast horizon:&nbsp;<select id="horizon" onchange="loadSample()"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label>
+    <button class="sec" onclick="loadSample()">Reset sample stock</button>
+  </div>
+  <div id="manualControls" class="row" style="display:none">
+    <input id="whName" placeholder="Warehouse (e.g. Kolkata)"><input id="whStock" type="number" min="0" placeholder="Stock" style="width:100px">
+    <input id="whDemand" type="number" min="0" placeholder="Demand" style="width:100px">
+    <button onclick="addWh()">Add</button><button class="sec" onclick="loadDemo()">Load report demo (Purulia/Manbazar)</button>
+  </div>
+  <table id="whTable"></table>
+  <div class="row"><button onclick="run()">Run Optimization</button><span id="msg" class="note"></span></div>
+</div>
+
+<div id="results" style="display:none">
+  <div class="card"><div id="banner" class="banner"></div><div id="flows" style="margin-top:12px"></div></div>
+  <div class="kpis" id="kpis" style="margin-bottom:16px"></div>
+  <div class="grid2"><div class="card"><h2>Stock vs Demand</h2><canvas id="c1"></canvas></div>
+  <div class="card"><h2>Cost Breakdown (Rs)</h2><canvas id="c2"></canvas></div></div>
+  <div class="card"><h2>Route Details</h2><div id="routes"></div></div>
+  <div class="card"><h2>Inventory After Transfer</h2><div id="inv"></div></div>
+  <div class="card" id="fcCard" style="display:none"><h2>Demand Forecast</h2>
+    <div class="row"><label>Warehouse:&nbsp;<select id="fcWh" onchange="drawForecast()"></select></label></div><canvas id="c3"></canvas>
+    <p class="note" id="metrics"></p></div>
+</div></main>
+
+<script>
+const API = "";           // same server. Change to "http://127.0.0.1:8000" if you open this file directly.
+let mode="forecast", wh=[], charts={}, fc=null;
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString("en-IN",{maximumFractionDigits:2});
+
+function setMode(m){mode=m;$("tab-f").classList.toggle("on",m=="forecast");$("tab-m").classList.toggle("on",m=="manual");
+ $("forecastControls").style.display=m=="forecast"?"flex":"none";$("manualControls").style.display=m=="manual"?"flex":"none";
+ $("inTitle").textContent=m=="forecast"?"1. Warehouses & current stock (demand is predicted by the ML model)":"1. Enter warehouses, stock and demand";
+ wh=[];render();if(m=="forecast")loadSample();}
+async function loadSample(){try{const r=await fetch(API+"/api/v1/warehouses?horizon_days="+$("horizon").value);wh=(await r.json()).map(w=>({name:w.warehouse,stock:w.stock}));render();}catch(e){$("msg").innerHTML='<span class="err">Cannot reach the backend. Is the server running?</span>'}}
+function loadDemo(){wh=[{name:"Purulia",stock:522,demand:100},{name:"Manbazar",stock:20,demand:400}];render();}
+function addWh(){const name=$("whName").value.trim(),stock=parseFloat($("whStock").value),demand=parseFloat($("whDemand").value);
+ if(!name||isNaN(stock)||isNaN(demand)||stock<0||demand<0){alert("Enter a name and non-negative stock and demand.");return;}
+ if(wh.some(w=>w.name.toLowerCase()==name.toLowerCase())){alert("That warehouse is already added.");return;}
+ wh.push({name,stock,demand});$("whName").value=$("whStock").value=$("whDemand").value="";render();}
+function render(){let h="<tr><th>Warehouse</th><th>Current stock</th>"+(mode=="manual"?"<th>Demand</th>":"")+"<th></th></tr>";
+ wh.forEach((w,i)=>{h+=`<tr><td>${w.name}</td><td><input type="number" min="0" value="${w.stock}" style="width:110px" onchange="wh[${i}].stock=+this.value"></td>`+
+ (mode=="manual"?`<td><input type="number" min="0" value="${w.demand}" style="width:110px" onchange="wh[${i}].demand=+this.value"></td>`:"")+
+ `<td><button class="del" onclick="wh.splice(${i},1);render()">remove</button></td></tr>`});$("whTable").innerHTML=h;}
+
+async function run(){
+ if(wh.length<2){$("msg").innerHTML='<span class="err">Add at least two warehouses.</span>';return;}
+ $("msg").textContent="Working... (the first forecast trains the model, ~5 s)";
+ try{
+  let url,body;
+  if(mode=="forecast"){const hz=+$("horizon").value;
+   fc=await (await fetch(API+"/api/v1/forecast/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({horizon_days:hz})})).json();
+   url="/api/v1/optimize-with-forecast";body={horizon_days:hz,warehouses:wh.map(w=>({name:w.name,stock:w.stock}))};}
+  else{url="/optimize";body=wh;fc=null;}
+  const r=await fetch(API+url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok){$("msg").innerHTML='<span class="err">'+(typeof d.detail=="string"?d.detail:JSON.stringify(d.detail))+'</span>';return;}
+  $("msg").textContent="";show(d);
+ }catch(e){$("msg").innerHTML='<span class="err">Error: '+e.message+'</span>'}}
+
+function show(d){
+ $("results").style.display="block";
+ const dem=mode=="forecast"?d.forecast_demand:Object.fromEntries(wh.map(w=>[w.name,w.demand]));
+ const col={FULL_DEMAND_OPTIMIZATION:"#0f9d58",LIMITED_SUPPLY_ALLOCATION:"#d9822b",NO_SURPLUS_AVAILABLE:"#d93025",NO_TRANSFER_REQUIRED:"#2257d6"}[d.decision_type];
+ $("banner").style.background=col;
+ $("banner").innerHTML=d.decision_type.replace(/_/g," ")+` &mdash; ${d.demand_coverage_percentage}% demand coverage<small>${d.decision_reason}</small>`;
+ const tf=Object.entries(d.transfers);
+ $("flows").innerHTML=tf.length?tf.map(([k,q])=>{const[s,t]=k.split("->");return `<div class="flow"><span class="node">${s}</span><span class="arrow">&#8594; ${fmt(q)} units &#8594;</span><span class="node">${t}</span></div>`}).join(""):'<span class="note">No transfers needed.</span>';
+ const units=tf.reduce((a,[,q])=>a+q,0),trips=d.route_details.reduce((a,r)=>a+r.trips_required,0);
+ $("kpis").innerHTML=[["Total transfer cost","Rs "+fmt(d.total_cost)],["Units transferred",fmt(units)],["Truck trips",trips],
+  ["Cost per unit",units?"Rs "+fmt(d.total_cost/units):"-"],["Surplus / Shortage",Object.keys(d.surplus_warehouses).length+" / "+Object.keys(d.shortage_warehouses).length]]
+  .map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join("");
+ const names=wh.map(w=>w.name);
+ draw("c1","bar",{labels:names,datasets:[{label:"Stock",data:wh.map(w=>w.stock),backgroundColor:"#2257d6"},{label:mode=="forecast"?"Forecast demand":"Demand",data:names.map(n=>dem[n]),backgroundColor:"#d9822b"}]});
+ const cb=d.cost_breakdown;
+ draw("c2","doughnut",{labels:["Transport","Toll","Handling","Loading/Unloading"],datasets:[{data:[cb.transport_cost,cb.toll_cost,cb.handling_cost,cb.loading_unloading_cost],backgroundColor:["#2257d6","#7b61ff","#d9822b","#0f9d58"]}]});
+ $("routes").innerHTML=d.route_details.length?"<table><tr><th>Route</th><th>Units</th><th>Distance</th><th>Time</th><th>Trips</th><th>Truck use</th><th>Cost</th><th>Source</th></tr>"+
+  d.route_details.map(r=>`<tr><td>${r.source} &rarr; ${r.destination}</td><td>${fmt(r.quantity)}</td><td>${r.distance_km} km</td><td>${r.duration}</td><td>${r.trips_required}</td><td>${r.capacity_utilization_pct}%</td><td>Rs ${fmt(r.total_cost)}</td><td>${r.route_source=="google"?"Google live":"offline estimate"}</td></tr>`).join("")+"</table>":'<span class="note">No routes used.</span>';
+ $("inv").innerHTML="<table><tr><th>Warehouse</th><th>Stock after transfer</th><th>Demand"+(mode=="forecast"?" (forecast)":"")+"</th><th>Net after demand</th><th>Status</th></tr>"+
+  Object.entries(d.updated_inventory).map(([n,v])=>`<tr><td>${n}</td><td>${fmt(v.post_transfer_stock)}</td><td>${fmt(v.demand)}</td><td>${fmt(v.net_after_demand)}</td><td><span class="pill ${v.status=="Demand Covered"?"good":"badp"}">${v.status}</span></td></tr>`).join("")+"</table>";
+ $("fcCard").style.display=fc?"block":"none";
+ if(fc){$("fcWh").innerHTML=Object.keys(fc.daily).map(n=>`<option>${n}</option>`).join("");drawForecast();
+  const m=fc.metrics;$("metrics").innerHTML=`Model accuracy on the last 30 unseen days (lower is better) &mdash; MAE: 7-day ${m["7"].mae}, 14-day ${m["14"].mae}, 30-day ${m["30"].mae} units/day; RMSE: ${m["7"].rmse} / ${m["14"].rmse} / ${m["30"].rmse}. Simple "last 7 days average" baseline MAE: ${m.baseline_7day_avg.mae}.`;}
+ $("results").scrollIntoView({behavior:"smooth"});}
+function draw(id,type,data){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),{type,data,options:{responsive:true,plugins:{legend:{position:"bottom"}}}});}
+function drawForecast(){const n=$("fcWh").value,h=fc.history[n].slice(-30),f=fc.daily[n];
+ const labels=[...h.map(x=>x.date),...f.map(x=>x.date)];
+ draw("c3","line",{labels,datasets:[{label:"Actual demand",data:[...h.map(x=>x.demand),...f.map(()=>null)],borderColor:"#2257d6",tension:.25},
+  {label:"Predicted demand",data:[...h.map(()=>null),...f.map(x=>x.predicted)],borderColor:"#d9822b",borderDash:[6,4],tension:.25}]});}
+setMode("forecast");
+</script></body></html>
